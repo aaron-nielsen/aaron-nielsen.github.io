@@ -174,10 +174,17 @@ button,input,select{font:inherit}
 .family-tree .family-group{color:#d8c8b8;font-weight:650}
 .family-tree .family-root{color:#f5eee7;font-weight:700}
 .family-tree .zero-count{color:#806d5e}
-.geo-tree{width:100%;border-collapse:collapse}
+.geo-tree{width:100%;min-width:680px;border-collapse:collapse}
 .geo-tree th,.geo-tree td{padding:9px 11px;border-bottom:1px solid #3f2c20;text-align:left;vertical-align:middle}
 .geo-tree th{background:#251a14;color:#f5eee7;font-weight:650}
-.geo-tree th.num,.geo-tree td.num{text-align:center;font-variant-numeric:tabular-nums;width:90px}
+.geo-tree th.num,.geo-tree td.num{text-align:center;font-variant-numeric:tabular-nums;width:100px}
+.geo-tree .geo-sort-button{display:inline-flex;align-items:center;gap:5px;border:0;padding:0;background:none;color:inherit;font:inherit;font-weight:650;cursor:pointer;text-align:left}
+.geo-tree th.num .geo-sort-button{justify-content:center}
+.geo-tree .geo-sort-button:hover{color:var(--green2)}
+.geo-tree .geo-sort-button:focus-visible{outline:2px solid var(--green2);outline-offset:4px;border-radius:2px}
+.geo-tree .geo-sort-button.active-sort{color:var(--amber2)}
+.geo-tree .geo-sort-button.active-sort::after{content:"▼";font-size:.65rem}
+.geo-tree .geo-sort-button.active-sort[data-dir="1"]::after{content:"▲"}
 .geo-tree tr:last-child td{border-bottom:0}
 .geo-tree tr:hover td{background:#211815}
 .geo-tree-name{display:flex;align-items:center;min-width:0}
@@ -305,7 +312,7 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
 <script>
 (function(){
   var DATA_URL="/data/whiskey_ratings.json?v="+Date.now();
-  var data=null,rows=[],unratedRows=[],activeTab="main",topExpanded=false,distilleryExpanded=false,activeDistillery="",styleTreeExpanded={},placeTreeExpanded={},styleTreeSort={key:"whiskeys",dir:-1};
+  var data=null,rows=[],unratedRows=[],activeTab="main",topExpanded=false,distilleryExpanded=false,activeDistillery="",styleTreeExpanded={},placeTreeExpanded={},styleTreeSort={key:"whiskeys",dir:-1},geoSort={American:{key:"whiskeys",dir:-1},Scotch:{key:"whiskeys",dir:-1},Canadian:{key:"name",dir:1}};
   var sortState={
     all:{key:"average",dir:-1},
     "need-more":{key:"average",dir:-1},
@@ -960,14 +967,35 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
     return '<div class="chart-body distillery-chart">'+head+body+'</div>'+more;
   }
 
+  function sortGeoNodes(items,region){
+    var state=geoSort[region],key=state.key,dir=state.dir;
+    return items.slice().sort(function(a,b){
+      var av=key==="name"?a.name.toLowerCase():a[key],bv=key==="name"?b.name.toLowerCase():b[key];
+      if(av==null&&bv==null)return a.name.localeCompare(b.name);
+      if(av==null)return 1;
+      if(bv==null)return -1;
+      if(typeof av==="string"){
+        var c=av.localeCompare(bv);
+        return c?dir*c:a.name.localeCompare(b.name);
+      }
+      if(Math.abs(av-bv)>1e-12)return dir*(av-bv);
+      return a.name.localeCompare(b.name);
+    });
+  }
+
+  function geoHeader(region,key,label,numeric){
+    var state=geoSort[region],active=state.key===key,dir=active?state.dir:0;
+    return '<th'+(numeric?' class="num"':'')+' aria-sort="'+(active?(dir===1?'ascending':'descending'):'none')+'">'+
+      '<button type="button" class="geo-sort-button'+(active?' active-sort':'')+'" data-geo-region="'+esc(region)+'" data-geo-sort="'+key+'" data-dir="'+dir+'" aria-label="Sort '+esc(region)+' by '+esc(label)+'">'+esc(label)+'</button></th>';
+  }
+
   function placeHierarchy(region){
     var placeNames=region==="Scotch"
       ? ["Speyside","Highland","Islay","Lowland","Campbeltown"]
       : Array.from(new Set(rows.filter(function(r){return r.region===region&&r.place}).map(function(r){return r.place}))).sort();
 
-    return placeNames.map(function(place){
-      var items=rows.filter(function(r){return r.region===region&&r.place===place});
-      var dGroups={};
+    return sortGeoNodes(placeNames.map(function(place){
+      var items=rows.filter(function(r){return r.region===region&&r.place===place}),dGroups={};
       items.forEach(function(r){
         var d=distilleryName(r)||"Other";
         (dGroups[d]||(dGroups[d]=[])).push(r);
@@ -976,22 +1004,21 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
         var ds=dGroups[d];
         return {
           name:d,
-          items:ds.slice().sort(function(a,b){return b.average-a.average||a.name.localeCompare(b.name)}),
+          items:sortGeoNodes(ds.map(function(r){return Object.assign({},r,{whiskeys:1,tastings:r.n})}),region),
           whiskeys:ds.length,
+          tastings:ds.reduce(function(a,r){return a+r.n},0),
           average:ds.length?avg(ds.map(function(r){return r.average})):null
         };
-      }).sort(function(a,b){return b.whiskeys-a.whiskeys||a.name.localeCompare(b.name)});
+      });
       return {
         name:place,
         items:items,
-        distilleries:distilleries,
+        distilleries:sortGeoNodes(distilleries,region),
         whiskeys:items.length,
+        tastings:items.reduce(function(a,r){return a+r.n},0),
         average:items.length?avg(items.map(function(r){return r.average})):null
       };
-    }).sort(function(a,b){
-      if(region==="Scotch")return 0;
-      return b.whiskeys-a.whiskeys||a.name.localeCompare(b.name);
-    });
+    }),region);
   }
 
   function placeHierarchyTable(region){
@@ -1011,6 +1038,7 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
           (place.whiskeys?'<button class="filter-link place-link" data-place="'+esc(place.name)+'">'+esc(place.name)+'</button>':'<span>'+esc(place.name)+'</span>')+
         '</div></td>'+
         '<td class="num">'+place.whiskeys+'</td>'+
+        '<td class="num">'+place.tastings+'</td>'+
         '<td class="num">'+(place.average==null?'—':fmt(place.average))+'</td>'+
       '</tr>');
 
@@ -1027,6 +1055,7 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
               '<button class="filter-link distillery-link" data-distillery="'+esc(d.name)+'">'+esc(d.name)+'</button>'+
             '</div></td>'+
             '<td class="num">'+d.whiskeys+'</td>'+
+            '<td class="num">'+d.tastings+'</td>'+
             '<td class="num">'+(d.average==null?'—':fmt(d.average))+'</td>'+
           '</tr>');
 
@@ -1036,7 +1065,8 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
                 '<td><div class="geo-tree-name"><span class="geo-tree-indent" style="width:51px"></span><span class="geo-tree-spacer"></span>'+
                   '<button class="whiskey-name geo-tree-bottle" data-name="'+esc(r.name)+'">'+esc(r.name)+'</button>'+
                 '</div></td>'+
-                '<td class="num"><span class="geo-tree-meta">n='+r.n+'</span></td>'+
+                '<td class="num">1</td>'+
+                '<td class="num">'+r.n+'</td>'+
                 '<td class="num">'+fmt(r.average)+'</td>'+
               '</tr>');
             });
@@ -1046,8 +1076,9 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
     });
 
     return '<div class="whiskey-table-wrap"><table class="geo-tree">'+
-      '<thead><tr><th>'+(region==="Scotch"?'Region / Distillery / Whiskey':'State / Distillery / Whiskey')+
-      '</th><th class="num">Whiskeys</th><th class="num">Avg</th></tr></thead>'+
+      '<thead><tr>'+geoHeader(region,"name",region==="Scotch"?"Region / Distillery / Whiskey":"State / Distillery / Whiskey",false)+
+      geoHeader(region,"whiskeys","Whiskeys",true)+geoHeader(region,"tastings","Tastings",true)+
+      geoHeader(region,"average","Avg",true)+'</tr></thead>'+
       '<tbody>'+body.join("")+'</tbody></table></div>';
   }
 
@@ -1174,14 +1205,21 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
     rows.filter(function(r){return r.region==="Canadian"&&r.province}).forEach(function(r){
       (groups[r.province]||(groups[r.province]=[])).push(r);
     });
-    var keys=Object.keys(groups).sort();
-    if(!keys.length)return '<div class="chart-body"><p class="view-note">No confirmed province / territory data yet.</p></div>';
-    return '<div class="whiskey-table-wrap"><table class="whiskey-table"><thead><tr><th>Province / Territory</th><th class="num">Whiskeys</th><th class="num">Tastings</th><th class="num">Avg</th></tr></thead><tbody>'+
-      keys.map(function(key){
-        var items=groups[key],ratings=items.reduce(function(a,r){return a+r.n},0);
-        var average=avg(items.map(function(r){return r.average}));
-        return '<tr><td><button class="filter-link province-link" data-province="'+esc(key)+'">'+esc(key)+'</button></td>'+
-          '<td class="num">'+items.length+'</td><td class="num">'+ratings+'</td><td class="num">'+fmt(average)+'</td></tr>';
+    var provinces=sortGeoNodes(Object.keys(groups).map(function(name){
+      var items=groups[name];
+      return {name:name,whiskeys:items.length,
+        tastings:items.reduce(function(a,r){return a+r.n},0),
+        average:avg(items.map(function(r){return r.average}))};
+    }),"Canadian");
+    if(!provinces.length)return '<div class="chart-body"><p class="view-note">No confirmed province / territory data yet.</p></div>';
+    return '<div class="whiskey-table-wrap"><table class="geo-tree"><thead><tr>'+
+      geoHeader("Canadian","name","Province / Territory",false)+
+      geoHeader("Canadian","whiskeys","Whiskeys",true)+geoHeader("Canadian","tastings","Tastings",true)+
+      geoHeader("Canadian","average","Avg",true)+'</tr></thead><tbody>'+
+      provinces.map(function(p){
+        return '<tr><td><button class="filter-link province-link" data-province="'+esc(p.name)+'">'+esc(p.name)+'</button></td>'+
+          '<td class="num">'+p.whiskeys+'</td><td class="num">'+p.tastings+'</td>'+
+          '<td class="num">'+fmt(p.average)+'</td></tr>';
       }).join('')+'</tbody></table></div>';
   }
 
@@ -1418,6 +1456,15 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
     document.querySelectorAll(".unrated-distillery-link").forEach(function(btn){
       btn.onclick=function(){
         document.getElementById("search").value=btn.getAttribute("data-distillery");
+        render();
+      };
+    });
+    document.querySelectorAll(".geo-sort-button").forEach(function(btn){
+      btn.onclick=function(){
+        var region=btn.getAttribute("data-geo-region"),key=btn.getAttribute("data-geo-sort"),state=geoSort[region];
+        if(!state)return;
+        if(state.key===key)state.dir*=-1;
+        else{state.key=key;state.dir=key==="name"?1:-1}
         render();
       };
     });
