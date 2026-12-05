@@ -210,6 +210,16 @@ dialog.whiskey-dialog::backdrop{background:rgba(0,0,0,.7)}
 .whiskey-history-list th:nth-child(2),.whiskey-history-list td:nth-child(2){text-align:left}
 .dialog-summary{color:var(--muted);margin:-4px 0 14px}
 .dialog-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin-top:12px}
+dialog.whiskey-dialog.group-dialog{max-height:85vh;overflow-y:auto}
+.category-try{margin-top:16px;border-top:1px solid var(--line);padding-top:13px}
+.category-try h3{font-size:1rem;margin:0 0 10px;font-weight:650;color:var(--text)}
+.category-try-list{display:grid;gap:0}
+.category-try-item{padding:9px 4px;border-bottom:1px solid #3f2c20}
+.category-try-item:last-child{border-bottom:0}
+.category-try-name{font-weight:550;color:#efe5db}
+.category-try .category-try-name.suggestion-link{background:none;border:0;padding:0;text-align:left;font:inherit;color:#e5a064;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.category-try .category-try-name.suggestion-link:hover{color:#f5c18d}
+.category-try-note{margin:3px 0 0;color:var(--muted);font-size:.86rem}
 .category-summary-table{width:100%;border-collapse:collapse;min-width:650px}
 .category-summary-table th,.category-summary-table td{padding:9px 10px;border-bottom:1px solid #3f2c20;text-align:left;vertical-align:middle}
 .category-summary-table tr:last-child td{border-bottom:0}
@@ -1505,6 +1515,50 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
     };
   }
 
+
+  // Representative blended malts verified from producer descriptions.
+  // These examples are editorial suggestions, not claims about local availability.
+  var blendedMaltExamples=[
+    {name:"Monkey Shoulder",note:"Approachable Speyside-style blended malt"},
+    {name:"Compass Box Orchard House",note:"Bright, orchard-fruit character"},
+    {name:"Naked Malt",note:"Rich sherry-cask influence"},
+    {name:"Douglas Laing Big Peat",note:"Smoky Islay blended malt"}
+  ];
+
+  function categoryToTry(kind,value,parentStyle){
+    if(["style","direct-style","substyle","direct-substyle"].indexOf(kind)<0)return "";
+    var style=(kind==="substyle"||kind==="direct-substyle")?parentStyle:value;
+    var match=function(r){
+      if(r.style!==style)return false;
+      if(kind==="direct-style")return !(r.substyle||"").trim();
+      if(kind==="direct-substyle")return r.substyle===value;
+      if(kind==="substyle")return r.substyle===value||(r.substyle&&r.substyle.indexOf(value+" / ")===0);
+      return true;
+    };
+    var ratedNames={};
+    rows.forEach(function(r){ratedNames[r.name.toLowerCase()]=true});
+    var catalog=unratedRows.filter(match).filter(function(r){return !ratedNames[r.name.toLowerCase()]});
+    catalog.sort(function(a,b){
+      var as=a.recommendation_group==="Classic"?0:1,bs=b.recommendation_group==="Classic"?0:1;
+      return as-bs||(a.priority||9999)-(b.priority||9999)||a.name.localeCompare(b.name);
+    });
+    var curated=style==="Blended Malt"&&(kind==="style"||kind==="direct-style")?blendedMaltExamples:[];
+    var list=curated.length?curated.filter(function(x){return !ratedNames[x.name.toLowerCase()]})
+      :catalog.slice(0,5).map(function(r){return {name:r.name,note:r.region||""}});
+    if(!list.length)return "";
+    var lookup={};
+    catalog.forEach(function(r){lookup[r.name.toLowerCase()]=r});
+    return '<section class="category-try"><h3>'+(curated.length?"Common blended malts to try":"More whiskeys to try")+'</h3>'+
+      '<div class="category-try-list">'+list.map(function(item){
+        var found=lookup[item.name.toLowerCase()];
+        var name=found
+          ? '<button type="button" class="category-try-name suggestion-link" data-suggestion-name="'+esc(item.name)+'" aria-label="Find '+esc(item.name)+' in Unrated">'+esc(item.name)+'</button>'
+          : '<span class="category-try-name">'+esc(item.name)+'</span>';
+        return '<div class="category-try-item">'+name+
+          (item.note?'<p class="category-try-note">'+esc(item.note)+'</p>':'')+'</div>';
+      }).join('')+'</div></section>';
+  }
+
   function showGroupDetail(kind,value,parentStyle){
     parentStyle=parentStyle||"";
     var matches=rows.filter(function(r){
@@ -1579,8 +1633,18 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
       '<div class="dialog-table-wrap"><table class="category-summary-table">'+
       '<thead><tr><th>Whiskey</th>'+(isPlace?'<th>Distillery</th>':'')+
       '<th class="num">Avg</th><th class="num">n</th><th class="num">ABV</th><th>Style</th><th>Sub-style</th></tr></thead>'+
-      '<tbody>'+body+'</tbody></table></div>';
+      '<tbody>'+body+'</tbody></table></div>'+
+      categoryToTry(kind,value,parentStyle);
 
+    document.querySelectorAll("#dialog-content .suggestion-link").forEach(function(btn){
+      btn.onclick=function(){
+        var chosen=btn.getAttribute("data-suggestion-name");
+        document.getElementById("whiskey-dialog").close();
+        switchPrimary("unrated");
+        document.getElementById("search").value=chosen;
+        render();
+      };
+    });
     document.querySelectorAll("#dialog-content .dialog-whiskey-name").forEach(function(btn){
       btn.onclick=function(){showDetail(btn.getAttribute("data-name"))};
     });
