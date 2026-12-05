@@ -2546,6 +2546,45 @@
           "date": "2026-12-04"
         }
       ]
+    },
+    {
+      "name": "Black Velvet Canadian Whisky",
+      "region": "Canadian",
+      "style": "Canadian Whisky",
+      "substyle": "Blended",
+      "distillery": "Black Velvet",
+      "estimated_price_usd": 14,
+      "recommendation_group": "Mass-market priority",
+      "priority": 194,
+      "local_purchase": {
+        "date": "2026-10-03",
+        "store": "Mulberry Max Wine & Spirits",
+        "volume_ml": 375,
+        "shelf_price_usd": 6.99,
+        "paid_price_usd": 6.29
+      },
+      "owned": true,
+      "province": "Alberta",
+      "province_source": "https://heavenhill.com/brands/",
+      "province_basis": "Producer distillery location; bottling location may differ",
+      "province_checked_on": "2026-10-23",
+      "findability_evidence": [
+        {
+          "signal": "retailer_listing",
+          "retailer": "Total Wine",
+          "url": "https://www.totalwine.com/spirits/canadian-whisky/null/black-velvet/p/1650175",
+          "market": "US",
+          "observed_on": "2026-10-23",
+          "note": "Exact expression listed; bottle sizes and availability vary by store. Stock not verified."
+        }
+      ],
+      "abv": 40,
+      "ratings": [
+        {
+          "score": 2.4,
+          "date": "2026-12-04"
+        }
+      ]
     }
   ],
   "unrated_suggestions": [
@@ -4879,38 +4918,6 @@
       "place": "Vermont",
       "recommendation_group": "Explore",
       "priority": 193
-    },
-    {
-      "name": "Black Velvet Canadian Whisky",
-      "region": "Canadian",
-      "style": "Canadian Whisky",
-      "substyle": "Blended",
-      "distillery": "Black Velvet",
-      "estimated_price_usd": 14,
-      "recommendation_group": "Mass-market priority",
-      "priority": 194,
-      "local_purchase": {
-        "date": "2026-10-03",
-        "store": "Mulberry Max Wine & Spirits",
-        "volume_ml": 375,
-        "shelf_price_usd": 6.99,
-        "paid_price_usd": 6.29
-      },
-      "owned": true,
-      "province": "Alberta",
-      "province_source": "https://heavenhill.com/brands/",
-      "province_basis": "Producer distillery location; bottling location may differ",
-      "province_checked_on": "2026-10-23",
-      "findability_evidence": [
-        {
-          "signal": "retailer_listing",
-          "retailer": "Total Wine",
-          "url": "https://www.totalwine.com/spirits/canadian-whisky/null/black-velvet/p/1650175",
-          "market": "US",
-          "observed_on": "2026-10-23",
-          "note": "Exact expression listed; bottle sizes and availability vary by store. Stock not verified."
-        }
-      ]
     },
     {
       "name": "Jack Daniel's 12 Year Old",
