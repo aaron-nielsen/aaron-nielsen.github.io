@@ -2491,6 +2491,33 @@
           "date": "2026-12-04"
         }
       ]
+    },
+    {
+      "name": "Breckenridge Bourbon",
+      "region": "American",
+      "style": "Bourbon",
+      "substyle": "",
+      "distillery": "Breckenridge",
+      "estimated_price_usd": 45,
+      "place": "Colorado",
+      "recommendation_group": "State priority",
+      "priority": 29,
+      "abv": 43,
+      "owned": true,
+      "owned_bottle_name": "Breckenridge Bourbon",
+      "local_purchase": {
+        "date": "2026-11-28",
+        "store": "Wilbur's Total Beverage",
+        "volume_ml": 750,
+        "shelf_price_usd": 34.99,
+        "paid_price_usd": 34.99
+      },
+      "ratings": [
+        {
+          "score": 4,
+          "date": "2026-12-04"
+        }
+      ]
     }
   ],
   "unrated_suggestions": [
@@ -2832,17 +2859,6 @@
       "attributes": [
         "Aged at Sea"
       ]
-    },
-    {
-      "name": "Breckenridge Bourbon",
-      "region": "American",
-      "style": "Bourbon",
-      "substyle": "",
-      "distillery": "Breckenridge",
-      "estimated_price_usd": 45,
-      "place": "Colorado",
-      "recommendation_group": "State priority",
-      "priority": 29
     },
     {
       "name": "Jack Daniel's Tennessee Honey",
