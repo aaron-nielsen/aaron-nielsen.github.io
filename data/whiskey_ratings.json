@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "updated": "2026-11-27",
+  "updated": "2026-12-04",
   "notes": "Canonical whiskey rating history and taxonomy. Unknown historical dates are null. Canonical style taxonomy is stored in style_taxonomy; style is the broad whiskey type, substyle is reserved for meaningful nested subtypes, geography is stored in place/subplace, and age/finish/attributes are structured separately. Group counts and displayed group averages use every tasted whiskey. Overall and style percentiles are shown only for whiskeys with n>=3. ABV is stored for each rated whiskey; batch-, barrel-, vintage-, or market-dependent expressions use a representative/typical ABV to keep the site display compact.",
   "products": [
     {
@@ -2436,6 +2436,33 @@
           "order": 2
         }
       ]
+    },
+    {
+      "name": "Breckenridge Blended Rye Whiskey",
+      "region": "American",
+      "style": "Rye",
+      "substyle": "",
+      "distillery": "Breckenridge",
+      "estimated_price_usd": 40,
+      "place": "Colorado",
+      "recommendation_group": "State/rye priority",
+      "priority": 30,
+      "abv": 50,
+      "owned": true,
+      "owned_bottle_name": "Breckenridge Blended Rye Whiskey",
+      "local_purchase": {
+        "date": "2026-11-28",
+        "store": "Wilbur's Total Beverage",
+        "volume_ml": 750,
+        "shelf_price_usd": 39.99,
+        "paid_price_usd": 39.99
+      },
+      "ratings": [
+        {
+          "score": 3.5,
+          "date": "2026-12-04"
+        }
+      ]
     }
   ],
   "unrated_suggestions": [
@@ -2788,17 +2815,6 @@
       "place": "Colorado",
       "recommendation_group": "State priority",
       "priority": 29
-    },
-    {
-      "name": "Breckenridge Rye Whiskey",
-      "region": "American",
-      "style": "Rye",
-      "substyle": "100 Proof",
-      "distillery": "Breckenridge",
-      "estimated_price_usd": 40,
-      "place": "Colorado",
-      "recommendation_group": "State/rye priority",
-      "priority": 30
     },
     {
       "name": "Jack Daniel's Tennessee Honey",
