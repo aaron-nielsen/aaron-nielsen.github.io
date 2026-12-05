@@ -2463,6 +2463,34 @@
           "date": "2026-12-04"
         }
       ]
+    },
+    {
+      "name": "Knob Creek Single Barrel Select Cask Strength Bourbon",
+      "region": "American",
+      "style": "Bourbon",
+      "substyle": "",
+      "distillery": "Jim Beam",
+      "place": "Kentucky",
+      "abv": 59.35,
+      "attributes": [
+        "Single Barrel",
+        "Cask Strength"
+      ],
+      "owned": true,
+      "owned_bottle_name": "Knob Creek Cask Strength Single Barrel Select Bourbon (Sister Barrel)",
+      "local_purchase": {
+        "date": "2026-11-28",
+        "store": "Wilbur's Total Beverage",
+        "volume_ml": 750,
+        "shelf_price_usd": 59.99,
+        "paid_price_usd": 59.99
+      },
+      "ratings": [
+        {
+          "score": 4,
+          "date": "2026-12-04"
+        }
+      ]
     }
   ],
   "unrated_suggestions": [
