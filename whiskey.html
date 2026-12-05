@@ -88,7 +88,7 @@ button,input,select{font:inherit}
 .style-sep{color:var(--muted);padding:0 2px}
 .style-substyle-cell{display:inline;white-space:normal}
 .style-substyle-cell .filter-link{display:inline;white-space:normal;overflow-wrap:normal;word-break:keep-all}
-.geo-grid{margin-bottom:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.geo-grid{margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .geo-grid .chart-section{margin:0}
 .place-chart .bar-row{grid-template-columns:minmax(100px,150px) 1fr 34px}
 .whiskey-name{color:#f3ebe3;text-decoration:none;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-align:left}
@@ -755,9 +755,11 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
       var toggle=hasChildren
         ? '<button type="button" class="style-tree-toggle" data-tree-key="'+esc(key)+'" aria-label="'+(open?'Collapse ':'Expand ')+esc(node.name)+'">'+(open?'−':'+')+'</button>'
         : '<span class="style-tree-spacer"></span>';
-      var link=node.depth===0
-        ? '<button class="filter-link style-link" data-style="'+esc(node.path)+'">'+esc(node.name)+'</button>'
-        : '<button class="filter-link substyle-link" data-parent-style="'+esc(rootStyle)+'" data-substyle="'+esc(node.path)+'">'+esc(substyleLabel(node.name))+'</button>';
+      var link=node.directSummary
+        ? '<button class="filter-link direct-substyle-link" data-style="'+esc(rootStyle)+'" data-parent-path="'+esc(node.directParentPath)+'">'+esc(node.name)+'</button>'
+        : node.depth===0
+          ? '<button class="filter-link style-link" data-style="'+esc(node.path)+'">'+esc(node.name)+'</button>'
+          : '<button class="filter-link substyle-link" data-parent-style="'+esc(rootStyle)+'" data-substyle="'+esc(node.path)+'">'+esc(substyleLabel(node.name))+'</button>';
 
       body.push(
         '<tr class="'+(node.depth===0?'style-root':'style-child')+'">'+
@@ -769,7 +771,25 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
         '</tr>'
       );
 
-      if(open)sortStyleNodes(node.childList).forEach(function(child){addNode(child,rootStyle)});
+      if(open){
+        var children=node.childList.slice();
+        // Include items assigned directly to this style; otherwise the visible sub-style
+        // totals can be much smaller than their parent (e.g. 18 of 21 ryes).
+        if(hasChildren&&node.directItems.length){
+          children.push({
+            name:node.depth===0?"No sub-style assigned":"No deeper sub-style",
+            path:node.path,
+            depth:node.depth+1,
+            directSummary:true,
+            directParentPath:node.depth===0?"":node.path,
+            whiskeys:node.directItems.length,
+            average:avg(node.directItems.map(function(r){return r.average})),
+            childList:[],
+            directItems:[]
+          });
+        }
+        sortStyleNodes(children).forEach(function(child){addNode(child,rootStyle)});
+      }
     }
 
     roots.forEach(function(root){addNode(root,root.name)});
@@ -1341,6 +1361,13 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
         else drillSubstyle(value);
       };
     });
+    document.querySelectorAll(".direct-substyle-link").forEach(function(btn){
+      btn.onclick=function(){
+        var style=btn.getAttribute("data-style");
+        var parentPath=btn.getAttribute("data-parent-path");
+        showGroupDetail(parentPath?"direct-substyle":"direct-style",parentPath||style,style);
+      };
+    });
     document.querySelectorAll(".distillery-link").forEach(function(btn){
       btn.onclick=function(){
         var value=btn.getAttribute("data-distillery");
@@ -1437,6 +1464,8 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
       if(kind==="province")return r.region==="Canadian"&&(r.province||"Unknown")===value;
       if(kind==="region")return r.region===value;
       if(kind==="style")return r.style===value;
+      if(kind==="direct-style")return r.style===value&&!(r.substyle||"").trim();
+      if(kind==="direct-substyle")return r.style===parentStyle&&r.substyle===value;
       if(kind==="substyle"){
         var subMatch=r.substyle===value||(r.substyle&&r.substyle.indexOf(value+" / ")===0);
         return subMatch&&(!parentStyle||r.style===parentStyle);
@@ -1456,6 +1485,8 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
       region:"Region",
       style:"Style",
       substyle:"Sub-style",
+      "direct-style":"No sub-style assigned",
+      "direct-substyle":"No deeper sub-style",
       distillery:"Distillery",
       place:"Place"
     }[kind]||"Category";
@@ -1477,9 +1508,13 @@ dialog.whiskey-dialog.group-dialog{max-width:880px}
         '</tr>';
     }).join("");
 
-    var heading=kind==="substyle"&&parentStyle
-      ? esc(parentStyle)+' <span class="style-sep">›</span> '+esc(value)
-      : esc(value);
+    var heading=kind==="direct-style"
+      ? esc(value)+" — No sub-style assigned"
+      : kind==="direct-substyle"
+        ? esc(parentStyle)+' <span class="style-sep">›</span> '+esc(value)+" — No deeper sub-style"
+        : kind==="substyle"&&parentStyle
+          ? esc(parentStyle)+' <span class="style-sep">›</span> '+esc(value)
+          : esc(value);
 
     var filterHtml=isPlace&&distilleries.length>1
       ? '<div class="dialog-filter-row"><label for="dialog-distillery-filter">Distillery</label>'+
