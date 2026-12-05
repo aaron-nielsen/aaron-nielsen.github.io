@@ -2518,6 +2518,34 @@
           "date": "2026-12-04"
         }
       ]
+    },
+    {
+      "name": "Breckenridge Reserve Blend — Dinsmore Family Blend",
+      "region": "American",
+      "style": "Bourbon",
+      "substyle": "Blend",
+      "distillery": "Breckenridge",
+      "place": "Colorado",
+      "abv": 43,
+      "attributes": [
+        "Dinsmore Family Blend Selection",
+        "Reserve Blend"
+      ],
+      "owned": true,
+      "owned_bottle_name": "Breckenridge Dinsmore Family Blend Reserve Blend",
+      "local_purchase": {
+        "date": "2026-11-28",
+        "store": "Wilbur's Total Beverage",
+        "volume_ml": 750,
+        "shelf_price_usd": 39.99,
+        "paid_price_usd": 39.99
+      },
+      "ratings": [
+        {
+          "score": 4,
+          "date": "2026-12-04"
+        }
+      ]
     }
   ],
   "unrated_suggestions": [
